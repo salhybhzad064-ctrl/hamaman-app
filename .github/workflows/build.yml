@@ -18,25 +18,28 @@ jobs:
           java-version: '17'
           distribution: 'temurin'
 
-      - name: Download and Extract Project
+      - name: Cache Gradle Caches
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ hashFiles('**/*.gradle.kts') }}
+
+      - name: Generate Gradle Wrapper
         run: |
-          # دانلود سورس کد پروژه
-          curl -L -o project.zip "https://gapgpt.ir/api/v1/canvas_pdf/HamAman_Android_Project.zip"
-          # استخراج فایل زیپ
-          unzip project.zip
-          # انتقال فایل‌ها به پوشه اصلی مخزن (چون داخل زیپ یک پوشه HamAman هست)
-          cp -rn HamAman/* . || true
-          # دادن دسترسی اجرایی به اسکریپت گرادل
+          gradle_wrapper_version="8.4"
+          curl -fsSL -o gradle.zip "https://services.gradle.org/distributions/gradle-${gradle_wrapper_version}-bin.zip"
+          unzip -q gradle.zip
+          ./gradle-${gradle_wrapper_version}/bin/gradle wrapper --gradle-version ${gradle_wrapper_version}
+          rm -rf gradle.zip gradle-${gradle_wrapper_version}
           chmod +x gradlew
 
-      - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v3
-
       - name: Build Debug APK
-        run: ./gradlew assembleDebug --stacktrace
+        run: ./gradlew assembleDebug --no-daemon --stacktrace
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: HamAman-Safety-App
-          path: app/build/outputs/apk/debug/*.apk
+          name: HamAman-Debug-APK
+          path: app/build/outputs/apk/debug/app-debug.apk
