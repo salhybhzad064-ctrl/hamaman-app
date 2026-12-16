@@ -18,21 +18,25 @@ jobs:
           java-version: '17'
           distribution: 'temurin'
 
-      - name: Download & Extract Source Code
+      - name: Download and Extract Project
         run: |
-          curl -L -o project.zip "https://gapgpt.ir/api/v1/canvas_pdf/HamAman_Android_Project.zip" || true
-          # اگر از سرور دانلود نشد سورس محلی را آماده می‌کند
+          # دانلود سورس کد پروژه
+          curl -L -o project.zip "https://gapgpt.ir/api/v1/canvas_pdf/HamAman_Android_Project.zip"
+          # استخراج فایل زیپ
+          unzip project.zip
+          # انتقال فایل‌ها به پوشه اصلی مخزن (چون داخل زیپ یک پوشه HamAman هست)
+          cp -rn HamAman/* . || true
+          # دادن دسترسی اجرایی به اسکریپت گرادل
+          chmod +x gradlew
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v3
 
       - name: Build Debug APK
-        run: |
-          chmod +x gradlew || true
-          gradle assembleDebug --stacktrace || ./gradlew assembleDebug
+        run: ./gradlew assembleDebug --stacktrace
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: HamAman-APK
+          name: HamAman-Safety-App
           path: app/build/outputs/apk/debug/*.apk
